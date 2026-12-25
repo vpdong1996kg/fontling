@@ -67,7 +67,7 @@ node test.mjs
 ## Limits
 
 - Spelling is English only. Letters with accents are not drawn yet, and can confuse the character.
-- Tested in Chrome. Safari and Firefox are not tested yet.
+- Tested in Chrome, and in the engine Safari uses. Firefox is not tested yet.
 - In Word, design apps and phones it may stand still, show in one color, or not react. Not tested.
 - It reads one paragraph at a time, and a word that isn't in the dictionary counts as a typo. Teach it names by adding them to the words it loves.
 

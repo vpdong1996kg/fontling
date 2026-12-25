@@ -86,7 +86,7 @@ f+=cl('V',[f'V{v}{k}' for v in 'TOBX' for k in range(3)]+['VH','VS'])+cl('PP',[f
 mk=marks+[n for n in g if n[0]=='k' and '_' in n]+FX
 f+="table GDEF {GlyphClassDef [@SEP], [@L @LIT @RED @T0 @T1 @T2 @CRK], ["+' '.join(m for m in mk)+" @S], ;} GDEF;\n"
 aps=[U("'"),U('’')]
-f+=f"lookup AP {{sub [{' '.join(aps)}] by ap;}} AP;\n"+''.join(f"lookup N{q} {{sub m0 by m{q};}} N{q};\n" for q in range(1,8))+"lookup NUL {sub @M by nul;} NUL;\n"
+f+=f"lookup AP {{sub [{' '.join(aps)}] by ap;}} AP;\n"+''.join(f"lookup N{q} {{sub m0 by m{q};}} N{q};\n" for q in range(1,8))+"lookup NUL {sub @M by nul;} NUL;\n"+"lookup AFT {"+''.join(f"sub {x} by {x} m0;" for x in LL+SEP if x!='sp')+"} AFT;\n"
 f+="lookup ADDS {"+''.join(f"sub {B(c)} by {sid[root]} {B(c)};" for c in low+"'")+''.join(f"sub {U(c)} by up {sid[root]} {U(c)};" for c in low.upper())+"} ADDS;\n"
 f+=cl('A',['sA',wn['a'],wn['an']])+cl('K',['sA','sN','sF','sC',wn['a'],wn['an']])
 for v in 'TOBX':f+=f"lookup v{v} {{sub [@K] by V{v}0;}} v{v};\n"
@@ -108,8 +108,10 @@ w=lambda s:'['+' '.join(wn[x] for x in s.split() if x in wn)+']'
 NP=18;SC="lookupflag IgnoreLigatures UseMarkFilteringSet [@S @C];"
 f+="feature rlig {\n"
 f+=f" lookup A1 {{ sub @L [{' '.join(aps)}]' lookup AP @L; }} A1;\n"
-f+=" lookup A2 {"+''.join(f"sub {x} by m0 {x};" for x in LL+SEP)+"} A2;\n lookup A3 {\n"+''.join(f"  sub m{q-1} @ANY m0' lookup N{q};\n" for q in range(1,8))+" } A3;\n lookup A4 { sub @M' lookup NUL @ANY @M; } A4;\n"
-f+=" lookup A5 {"+''.join(f"sub {B(c)} by {B(c)} {cn(c.lower())};" for c in LET+["'"])+"} A5;\n lookup A6 { lookupflag UseMarkFilteringSet [@C]; ignore sub @C @L'; sub @L' lookup ADDS; } A6;\n"
+# The marker for a space hangs on the character before it, never on the space: Safari stretches every glyph that belongs to a space.
+NS=[x for x in LL+SEP if x!='sp'];FAR="lookupflag IgnoreBaseGlyphs IgnoreLigatures UseMarkFilteringSet [@M];"
+f+=" lookup A2 {"+''.join(f"sub {x} by m0 {x};" for x in NS)+"} A2;\n lookup A2b { sub ["+' '.join(NS)+"]' lookup AFT sp; } A2b;\n lookup A3 { "+FAR+"\n"+''.join(f"  sub m{q-1} m0' lookup N{q};\n" for q in range(1,8))+" } A3;\n lookup A4 { "+FAR+" sub @M' lookup NUL @M; } A4;\n"
+f+=" lookup A5 { lookupflag 0; "+''.join(f"sub {B(c)} by {B(c)} {cn(c.lower())};" for c in LET+["'"])+"} A5;\n lookup A6 { lookupflag UseMarkFilteringSet [@C]; ignore sub @C @L'; sub @L' lookup ADDS; } A6;\n"
 f+=''.join(f" lookup LG{n} {{ {SC} sub {states[0]} xa by {states[n+1]}; }} LG{n};\n" for n in range(NP))
 f+=f""" lookup PAIR {{ {SC}
   sub {w('your')}' lookup Fyoure sp {w('welcome right wrong going a an the so not very amazing awesome beautiful kidding crazy joking lying doing getting gonna being')} @SEP;
